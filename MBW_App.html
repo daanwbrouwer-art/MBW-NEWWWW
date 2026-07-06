@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>MBW — MyBodyWeight</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:oklch(0.08 0.015 260);--surface:oklch(0.12 0.015 260);--card:oklch(0.10 0.015 260);
+  --border:oklch(0.22 0.018 260);--text:oklch(0.95 0.005 260);--muted:oklch(0.55 0.02 260);
+  --accent:oklch(0.60 0.22 260);--gold:oklch(0.76 0.22 60);--silver:oklch(0.78 0.04 240);
+  --joker:oklch(0.68 0.25 180);--green:oklch(0.62 0.20 145);--amber:oklch(0.68 0.20 70);
+  --red:oklch(0.58 0.24 25);--sp:oklch(0.78 0.06 240);--ht:oklch(0.68 0.22 25);
+  --dm:oklch(0.65 0.22 260);--cl:oklch(0.65 0.20 145);
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}img{display:block}
+.screen{max-width:420px;margin:0 auto;padding:16px;min-height:100vh}
+
+/* Onboarding */
+.ob-wrap{max-width:420px;margin:0 auto;padding:24px 16px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.ob-logo{text-align:center;margin-bottom:32px}
+.ob-logo h1{font-size:36px;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,var(--text),var(--muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ob-logo p{color:var(--muted);font-size:13px;margin-top:6px;letter-spacing:1px;text-transform:uppercase}
+.ob-label{font-size:13px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px}
+.ob-input{width:100%;background:var(--surface);border:1.5px solid var(--border);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px;font-family:inherit;margin-bottom:16px;outline:none;transition:border-color .15s}
+.ob-input:focus{border-color:var(--accent)}
+.ob-diff{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}
+.diff-btn{padding:10px 0;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;transition:all .15s;cursor:pointer}
+.diff-btn.sel-beg{background:oklch(0.62 0.20 145/.20);border-color:var(--green);color:var(--green)}
+.diff-btn.sel-adv{background:oklch(0.68 0.20 70/.20);border-color:var(--amber);color:var(--amber)}
+.diff-btn.sel-pro{background:oklch(0.58 0.24 25/.20);border-color:var(--red);color:var(--red)}
+.ob-cta{width:100%;padding:15px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:700;letter-spacing:.3px}
+.ob-cta:disabled{opacity:.35;cursor:not-allowed}
+
+/* Home */
+.logo{text-align:center;padding:24px 0 16px}
+.logo h1{font-size:30px;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,var(--text),var(--muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo p{color:var(--muted);font-size:12px;margin-top:3px;letter-spacing:1px;text-transform:uppercase}
+.profile-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.pf-av{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0}
+.pf-name{flex:1;font-size:14px;font-weight:700}
+.pf-sub{font-size:11px;color:var(--muted)}
+.pf-edit{font-size:12px;color:var(--muted);background:none;border:none;padding:4px 8px}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.section-hdr h3{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.deck-card{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer;transition:border-color .15s,transform .15s}
+.deck-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.dk-icon{font-size:26px;flex-shrink:0}
+.dk-info{flex:1}
+.dk-name{font-size:15px;font-weight:700}
+.dk-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.5px;flex-shrink:0;white-space:nowrap}
+.b-beg{background:oklch(0.62 0.20 145/.15);color:var(--green)}
+.b-adv{background:oklch(0.68 0.20 70/.15);color:var(--amber)}
+.b-pro{background:oklch(0.58 0.24 25/.15);color:var(--red)}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.stat-box-n{font-size:22px;font-weight:900}
+.stat-box-l{font-size:10px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+
+/* Config */
+.top-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.back-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;font-size:14px}
+.top-bar h2{flex:1;font-size:15px;font-weight:700}
+.sec-lbl{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin:14px 0 6px}
+.session-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+.slen-btn{padding:10px 0;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;font-weight:700;color:var(--text);transition:all .15s;text-align:center;cursor:pointer}
+.slen-btn.active{background:oklch(0.60 0.22 260/.20);border-color:var(--accent);color:var(--accent)}
+.slen-sub{font-size:10px;color:var(--muted);margin-top:2px;font-weight:400}
+
+.ex-ctrl{display:flex;gap:6px;margin-bottom:6px}
+.ex-ctrl-btn{flex:1;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:700;transition:all .15s}
+.ex-ctrl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ex-list{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.ex-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.ex-row:last-child{border-bottom:none}
+.ex-row:hover{background:oklch(1 0 0/.03)}
+.ex-row.off{opacity:.38}
+.chk{width:20px;height:20px;border-radius:5px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .15s}
+.chk.on{background:var(--accent);border-color:var(--accent)}
+.ex-name{flex:1;font-size:14px}
+.ex-tag{font-size:11px;color:var(--muted)}
+.warn-box{background:oklch(0.58 0.24 25/.15);border:1px solid oklch(0.58 0.24 25/.40);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--red);margin-top:8px}
+.start-btn{width:100%;padding:15px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px;letter-spacing:.3px}
+.start-btn:disabled{opacity:.3;cursor:not-allowed}
+.deck-meta{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+
+/* Game */
+.game{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:12px;max-width:420px;margin:0 auto}
+.game-hdr{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.close-btn{background:none;border:none;color:var(--muted);font-size:20px;line-height:1}
+.progress{width:100%;height:3px;background:var(--border);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.card-wrap{perspective:1200px;width:272px;height:382px;cursor:pointer;margin:2px 0;flex-shrink:0}
+.card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.card-inner.flipped{transform:rotateY(180deg)}
+.face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden}
+.face.back{background:linear-gradient(160deg,oklch(0.10 0.015 260),oklch(0.14 0.02 260));border:1.5px solid oklch(0.25 0.02 260);display:flex;align-items:center;justify-content:center}
+.back-img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.face.front{transform:rotateY(180deg);display:flex;flex-direction:column}
+.corner{position:absolute;top:11px;left:13px;line-height:1.1;z-index:2}
+.corner.r{left:auto;right:13px;transform:rotate(180deg)}
+.cv{font-size:21px;font-weight:900}.cs{font-size:17px}
+.c-sp{color:var(--sp)}.c-ht{color:var(--ht)}.c-dm{color:var(--dm)}.c-cl{color:var(--cl)}
+.ex-img{width:130px;height:118px;border-radius:10px;overflow:hidden;margin:42px auto 6px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ex-img img{width:100%;height:100%;object-fit:cover}
+.suit-lbl{text-align:center;font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.ex-title{text-align:center;font-size:13px;font-weight:700;padding:0 10px;line-height:1.2}
+.reps-big{text-align:center;font-size:52px;font-weight:900;line-height:1;margin:3px 0}
+.reps-unit{text-align:center;font-size:11px;color:var(--muted)}
+.card-note-pill{display:inline-block;background:oklch(1 0 0/.07);padding:3px 8px;border-radius:20px;font-size:10px;color:var(--muted);margin-top:4px}
+.mod-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 14px}
+.mod-prev{font-size:12px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.mod-x{font-size:56px;font-weight:900;line-height:1;margin:8px 0}
+.mod-hint{font-size:12px;color:var(--muted)}
+.mod-resolved{background:oklch(1 0 0/.06);border-radius:10px;padding:7px 14px;margin-top:8px;text-align:center;width:100%;max-width:420px}
+.mod-res-name{font-size:11px;color:var(--muted)}
+.mod-res-n{font-size:34px;font-weight:900;margin:2px 0}
+.queen-tag{text-align:center;font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-top:36px;margin-bottom:4px;opacity:.65}
+.joker-body{flex:1;display:flex;flex-direction:column;overflow:hidden;color:var(--joker)}
+.joker-hdr{display:flex;justify-content:space-between;align-items:center;padding:11px 14px}
+.joker-star{font-size:24px;font-weight:900}
+.joker-label{font-size:9px;letter-spacing:3px;font-weight:700;text-transform:uppercase}
+.joker-title{text-align:center;font-size:26px;font-weight:900;letter-spacing:5px;margin-bottom:4px}
+.joker-img{flex:1;margin:0 12px;border-radius:10px;overflow:hidden;background:oklch(1 0 0/.04);border:1px solid oklch(0.68 0.25 180/.2);min-height:0}
+.joker-img img{width:100%;height:100%;object-fit:contain;padding:6px}
+.joker-steps{background:oklch(0.07 0.01 260);padding:6px 10px}
+.joker-step{display:flex;justify-content:space-between;padding:3px 0;font-size:11px;font-weight:700;letter-spacing:.3px}
+.timer-box{width:100%;max-width:420px;text-align:center;padding:4px 0}
+.timer-n{font-size:48px;font-weight:900;transition:color .3s}
+.timer-sub{font-size:11px;color:var(--muted)}
+.timer-bar{height:4px;background:var(--border);border-radius:3px;margin:6px 0;overflow:hidden}
+.timer-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 1s linear}
+.timer-skip{font-size:12px;color:var(--muted);background:none;border:none;margin-top:2px}
+.game-bot{width:100%;max-width:420px;margin-top:auto;padding-top:8px}
+.info-btn{width:100%;padding:10px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:13px;margin-bottom:7px;display:flex;align-items:center;justify-content:center;gap:6px}
+.next-btn{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;transition:opacity .15s}
+.next-btn:disabled{opacity:.4}
+.flip-hint{color:var(--muted);font-size:12px;margin-bottom:8px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}.pulse{animation:pulse 1.8s infinite}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:oklch(0 0 0/.78);display:flex;align-items:flex-end;justify-content:center;z-index:200}
+.sheet{background:oklch(0.14 0.015 260);border-radius:22px 22px 0 0;padding:18px 18px 26px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
+.handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px}
+.modal-name{font-size:19px;font-weight:800;margin-bottom:3px}
+.modal-cat{font-size:12px;color:var(--muted);margin-bottom:12px}
+.modal-desc{font-size:14px;line-height:1.65;color:oklch(0.82 0.01 260)}
+.key-points{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.kp{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:oklch(0.75 0.02 260)}
+.kp-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0}
+.tip-box{background:oklch(0.60 0.22 260/.12);border-left:3px solid var(--accent);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:12px;font-size:13px;color:oklch(0.75 0.15 260)}
+.muscles{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.muscle-tag{background:oklch(1 0 0/.07);padding:3px 9px;border-radius:20px;font-size:11px;color:var(--muted)}
+.modal-close{width:100%;padding:12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:14px;margin-top:14px}
+
+/* Summary */
+.sum{padding:20px 16px;max-width:420px;margin:0 auto}
+.sum-emoji{font-size:50px;text-align:center;margin-bottom:8px}
+.sum-title{font-size:24px;font-weight:900;text-align:center}
+.sum-sub{color:var(--muted);font-size:13px;text-align:center;margin-bottom:16px}
+.total-box{background:var(--accent);border-radius:14px;padding:18px;text-align:center;margin:14px 0}
+.total-lbl{font-size:11px;opacity:.8;letter-spacing:1px;text-transform:uppercase}
+.total-n{font-size:52px;font-weight:900;line-height:1}
+.stat-row{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.stat-nm{font-size:13px}
+.stat-n{font-size:20px;font-weight:800}
+.sec-btn{width:100%;padding:13px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;font-size:14px;font-weight:700;margin-top:7px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef} = React;
+
+// ── ASSET MAP ─────────────────────────────────────────────────────────────────
+const A = {
+  back:    'assets/backside_of_card-019e1d57-5ad2-70d7-95dc-ecd1e894eec2.png',
+  normPU:  'assets/normal_push_up-019f277c-33e9-7159-9a01-ee975d9c0b15.png',
+  widePU:  'assets/wide_push_up-019f277c-3030-755e-89f3-4830306478fa.png',
+  negPU:   'assets/negative_push_up-019f277c-3647-77c8-a9c7-2dc1f4156ed3.png',
+  shtap:   'assets/shoulder_tap_push_up-019f277c-33ef-7451-bad4-576dbb8b1fdc.png',
+  pikePU:  'assets/pike_push_up-019f277c-315f-72e0-87f2-737358368ade.png',
+  pikeH:   'assets/pike_hold-019f277c-3278-75eb-9229-795aaed56784.png',
+  supm:    'assets/superman_hold-019f277c-2610-71de-aec0-7b6f1e56c5a1.png',
+  irow:    'assets/inverted_row-019f277c-3011-732c-9c52-a6276b8edd67.png',
+  negDip:  'assets/negative_bench_dip-019f277c-31c0-7542-b64c-c1b4885e8bf8.png',
+  tricep:  'assets/tricep_push_up-019f277c-2fe0-744a-8cc0-d40d1c757ca8.png',
+  comboBeg:'assets/combo_finisher_beginner-019f277c-2c55-70df-b161-aa80441b6453.png',
+  diamond: 'assets/diamond_pushup-019e1d57-5d3e-7629-a136-512c0d4724ad.png',
+  dips:    'assets/dips-019e1d57-5c8d-717c-95a0-2be76b1f9682.png',
+  pullup:  'assets/normal_pullup-019e1d57-5d70-766e-8891-7644f59849a3.png',
+  chinup:  'assets/chinup_pullup-019e1d57-5d1b-710e-b314-1e8d90c4665a.png',
+  closePU: 'assets/closegrip_pullups-019e1d57-5d39-77f8-837a-0021418526f7.png',
+  bwRow:   'assets/bodyweight_row_chin_up-019e69a4-1bb3-709c-84f8-29c4f85e7af1.png',
+  widePull:'assets/wide_pullup-019e1d57-5df1-74d8-84ba-2e93e1364e4b.png',
+  comboAdv:'assets/combo-019eab01-d694-73dd-a453-d3fe88a1a327.png',
+};
+
+// ── DECK DATA ─────────────────────────────────────────────────────────────────
+// Card distribution per suit: ranks 2-12 (11 cards) + Ace(×2) + King(÷2) + Queen(special) = 14
+// + 2 Jokers = 58 total per full deck
+// rank 2,5,8,11 → Ex1 | rank 3,6,9,12 → Ex2 | rank 4,7,10 → Ex3
+
+const DECKS = {
+
+// ═══════════════════ BEGINNER ═══════════════════
+'ub-beg':{
+  id:'ub-beg', cat:'Upper Body', diff:'Beginner', badge:'b-beg', icon:'💪',
+  sub:'Build your foundation — push, pull and hold with perfect form',
+  equip:'None — floor only',
+  suits:{
+    '♠':{name:'Push-ups', cls:'c-sp', bcls:'b-sp',
+      gFrom:'oklch(0.09 0.02 245)', gTo:'oklch(0.11 0.025 240)',
+      exercises:{
+        'Standard Push-up':{ranks:[2,5,8,11],img:A.normPU,muscles:['Chest','Triceps','Shoulders'],
+          desc:'Hands shoulder-width apart, body rigid from head to heels. Lower chest until it is 1 cm from the floor — do not let it rest. Press all the way to full elbow lockout at the top.',
+          keyPoints:['Hands shoulder-width apart','Chest to 1 cm from floor','Full elbow lockout at top'],
+          tip:'Focus on the controlled descent — don\'t just drop into the bottom.'},
+        'Wide Push-up':{ranks:[3,6,9,12],img:A.widePU,muscles:['Chest (outer)','Shoulders','Triceps'],
+          desc:'Same mechanics as the standard push-up, but hands are 15–20 cm wider on each side. The wider base increases load on the outer chest and rear deltoids.',
+          keyPoints:['Hands 15–20 cm wider than standard','Chest to floor','Full lockout at top'],
+          tip:'Don\'t go so wide that you feel unstable — you should still feel strong at the bottom.'},
+        'Incline Push-up':{ranks:[4,7,10],img:A.normPU,note:'hands on elevated surface',muscles:['Chest','Triceps'],
+          desc:'Hands placed on an elevated surface approximately 40 cm high. Reducing the angle decreases the percentage of bodyweight lifted — ideal for building perfect form before flat push-ups.',
+          keyPoints:['Hands on elevated surface ~40 cm','Body in one straight line','Chest to surface'],
+          tip:'The lower the surface, the harder it gets. Progress by lowering the surface height gradually.'},
+      },
+      queen:{name:'Push-up Negative',img:A.negPU,reps:'6',unit:'reps',muscles:['Chest','Triceps'],
+        special:'6 reps · 5-sec descent each',
+        desc:'Start at the top of a push-up. Lower yourself to the floor over a full 5 seconds. If you cannot press back up, reset using your knees. Eccentric loading builds strength extremely fast — this is the shortcut to your first unassisted push-up.',
+        keyPoints:['5-second controlled descent every rep','Reset with knees if needed to return to top','6 total reps'],
+        tip:'Count aloud — "1 Mississippi, 2 Mississippi..." — it forces you to go slow enough.'},
+    },
+    '♥':{name:'Pike & Shoulder', cls:'c-ht', bcls:'b-ht',
+      gFrom:'oklch(0.09 0.025 20)', gTo:'oklch(0.11 0.02 15)',
+      exercises:{
+        'Shoulder Tap Push-up':{ranks:[2,5,8,11],img:A.shtap,muscles:['Chest','Shoulders','Core'],
+          desc:'Complete a full push-up, then at the top position tap your opposite shoulder with one hand. Return that hand and repeat. The key: your hips must not rotate at all during the tap.',
+          keyPoints:['Full push-up first','Tap opposite shoulder at top','Hips completely still — zero rotation'],
+          tip:'Widen your feet slightly for more hip stability during the tap.'},
+        'Pike Push-up':{ranks:[3,6,9,12],img:A.pikePU,muscles:['Shoulders','Triceps','Upper chest'],
+          desc:'Walk feet close to hands so your hips rise high in an inverted-V shape. Lower your head toward the floor between your hands. This vertical pressing pattern targets the shoulders directly and builds overhead strength.',
+          keyPoints:['Hips high in inverted-V','Lower head toward floor between hands','Targets shoulders primarily'],
+          tip:'The higher your hips, the more shoulder load. Aim to get your torso vertical.'},
+        'Pike Push-up Slow':{ranks:[4,7,10],img:A.pikePU,note:'3-sec descent',muscles:['Shoulders','Triceps'],
+          desc:'Identical to the pike push-up but with a deliberate 3-second descent every single rep. The slower tempo increases time under tension, building shoulder strength and body awareness simultaneously.',
+          keyPoints:['Inverted-V position','3-second controlled descent every rep','Keep tension throughout'],
+          tip:'Breathe in on the way down, exhale forcefully on the press-up.'},
+      },
+      queen:{name:'Pike Hold',img:A.pikeH,reps:'20',unit:'sec',isTimer:true,muscles:['Shoulders','Core'],
+        special:'20-second static hold',
+        desc:'Arms fully locked, hips driven directly above your shoulders. Hold the inverted-V position without moving for 20 seconds. This builds the shoulder stability required for handstand progression.',
+        keyPoints:['Arms fully locked throughout','Hips directly over shoulders','Hold without movement for 20 seconds'],
+        tip:'Push the floor away actively to keep arms locked. Think of this as "active compression."'},
+    },
+    '♦':{name:'Rows', cls:'c-dm', bcls:'b-dm',
+      gFrom:'oklch(0.09 0.022 250)', gTo:'oklch(0.11 0.026 255)',
+      exercises:{
+        'Superman Hold':{ranks:[2,5,8,11],img:A.supm,note:'2-sec hold per rep',muscles:['Lower back','Glutes','Rear deltoids'],
+          desc:'Lie face down with arms extended forward. Simultaneously lift your chest, arms, and legs off the floor in one movement. Hold for 2 full seconds at the top, then lower with control.',
+          keyPoints:['Lift chest, arms and legs simultaneously','2-second hold at top','Lower with control'],
+          tip:'Count the 2 seconds — don\'t cheat the hold. Quality beats quantity every time.'},
+        'Incline Row':{ranks:[3,6,9,12],img:A.irow,note:'body at 45°',muscles:['Upper back','Biceps','Rear deltoids'],
+          desc:'Set up under a table or low bar with your body at roughly 45° to the floor. Pull your chest to the bar, squeezing your shoulder blades together hard at the top of each rep.',
+          keyPoints:['Body at 45 degrees','Pull chest to bar','Squeeze shoulder blades hard at top'],
+          tip:'Imagine pulling your chest to the bar, not your hands. This cue activates your lats correctly.'},
+        'Horizontal Row':{ranks:[4,7,10],img:A.irow,note:'body parallel to floor',muscles:['Upper back','Biceps','Core'],
+          desc:'Body fully parallel to the floor under the bar — the hardest row variation here. Approximately 75% of a full pull-up load. Keep your hips elevated in line with your body throughout.',
+          keyPoints:['Body parallel to floor','Pull chest to bar — touch it','Keep hips up throughout'],
+          tip:'Think: touch your sternum to the bar. That last inch is where the back growth happens.'},
+      },
+      queen:{name:'Row Hold',img:A.irow,reps:'5',unit:'reps',muscles:['Upper back','Biceps'],
+        special:'5 reps · 2-sec pause at top',
+        desc:'Row up and pause at the very top with your chest in contact with the bar. Hold that position for a full 2 seconds before lowering. 5 reps total.',
+        keyPoints:['Pull chest fully to bar','2-second pause with chest on bar','5 reps total'],
+        tip:'Squeeze a pencil between your shoulder blades at the top — that cue helps you hold the right position.'},
+    },
+    '♣':{name:'Bench Dips', cls:'c-cl', bcls:'b-cl',
+      gFrom:'oklch(0.09 0.02 140)', gTo:'oklch(0.11 0.025 145)',
+      exercises:{
+        'Bench Dip':{ranks:[2,5,8,11],img:A.negDip,muscles:['Triceps','Anterior deltoids'],
+          desc:'Grip the bench edge behind you with straight arms, feet flat on the floor. Bend elbows straight back to 90° and press to full lockout. Keep your back close to the bench throughout.',
+          keyPoints:['Hands gripping bench behind','Elbows straight back to 90°','Press to full lockout'],
+          tip:'Elbows track straight back — never flare them to the sides. Flared elbows shift load away from triceps.'},
+        'Elevated Bench Dip':{ranks:[3,6,9,12],img:A.negDip,note:'feet also elevated',muscles:['Triceps','Chest','Shoulders'],
+          desc:'Both hands AND feet elevated on separate surfaces. The elevated foot position significantly increases the load — roughly equivalent to 75% of a full parallel bar dip.',
+          keyPoints:['Both hands and feet elevated','Elbows back to 90°','Press to full lockout'],
+          tip:'Start with a low foot elevation and increase the height progressively over sessions.'},
+        'Tricep Push-up':{ranks:[4,7,10],img:A.tricep,muscles:['Triceps','Chest (inner)'],
+          desc:'A push-up variation where elbows stay pinned to your torso throughout the movement — they never flare outward. This shift in mechanics places virtually all the load directly onto the triceps.',
+          keyPoints:['Elbows pinned to torso throughout','Chest to floor','Press to lockout'],
+          tip:'Think: elbows scraping your ribcage on the way down. That mechanical cue keeps them in the right path.'},
+      },
+      queen:{name:'Bench Dip Slow Negative',img:A.negDip,reps:'5',unit:'reps',muscles:['Triceps'],
+        special:'5 reps · 5-sec descent + 1-sec pause',
+        desc:'Lower yourself for a full 5 seconds, pause 1 second at the bottom, then press back up normally. 5 reps total. The pause removes all elastic energy — you must press using pure muscle.',
+        keyPoints:['5-second descent every rep','1-second pause at the bottom','5 reps total'],
+        tip:'The 1-second pause at the bottom eliminates all momentum. This is what makes it so effective.'},
+    },
+  },
+  joker:{
+    items:[{n:'Standard Push-up',r:10},{n:'Pike Push-up',r:10},{n:'Incline Row',r:10},{n:'Bench Dip',r:10}],
+    img:A.comboBeg,
+    desc:'All 4 exercises performed back to back with zero rest between movements. 40 total reps. This is a metabolic finisher — pace the first three movements so you can push hard on the final set of bench dips.',
+    tip:'Pace the first three exercises so you can push hard on the final bench dips.',
+  },
+},
+
+// ═══════════════════ ADVANCED ═══════════════════
+'ub-adv':{
+  id:'ub-adv', cat:'Upper Body', diff:'Advanced', badge:'b-adv', icon:'🔥',
+  sub:'Harder variations, pulling strength, and overhead progression',
+  equip:'Pull-up bar / low bar for rows',
+  suits:{
+    '♠':{name:'Push-up Progressions', cls:'c-sp', bcls:'b-sp',
+      gFrom:'oklch(0.09 0.02 245)', gTo:'oklch(0.11 0.025 240)',
+      exercises:{
+        'Diamond Push-up':{ranks:[2,5,8,11],img:A.diamond,muscles:['Triceps','Inner chest','Anterior deltoids'],
+          desc:'Index fingers and thumbs touching to form a diamond shape. Lower your chest to your hands. The narrow hand position dramatically increases tricep demand and inner chest activation compared to standard push-ups.',
+          keyPoints:['Index fingers and thumbs form a diamond','Chest to hands','Elbows track back, not sideways'],
+          tip:'Keep elbows close to your body on the descent — they will naturally want to flare. Resist it.'},
+        'Decline Push-up':{ranks:[3,6,9,12],img:A.normPU,note:'feet elevated 45–60 cm',muscles:['Upper chest','Anterior deltoids','Triceps'],
+          desc:'Feet elevated on a surface 45–60 cm high, hands on the floor. The decline angle shifts the load to the upper chest and anterior deltoids — the same muscle activation as an incline barbell press.',
+          keyPoints:['Feet elevated 45–60 cm','Hands on floor','Chest to floor on every rep'],
+          tip:'The higher the feet, the more upper chest load. Elevate progressively as you get stronger.'},
+        'Archer Push-up':{ranks:[4,7,10],img:A.normPU,note:'unilateral load',muscles:['Chest','Triceps','Core'],
+          desc:'Wide hand position, then shift your weight onto one arm as you lower — that arm bends while the other stays nearly straight (acting as a guide). Each rep is a unilateral loading pattern that bridges toward the one-arm push-up.',
+          keyPoints:['Wide hand position','Shift weight onto one arm on each rep','Other arm stays nearly straight'],
+          tip:'The straighter your guide arm, the more load on the working arm. Progress gradually.'},
+      },
+      queen:{name:'One-arm Push-up Negative',img:A.negPU,reps:'4',unit:'reps per side',muscles:['Chest','Triceps','Core'],
+        special:'4 reps/side · 5-sec descent',
+        desc:'From the top of a one-arm push-up position, lower yourself in a slow, controlled 5-second descent. Use knees or your free hand to reset to the top position. 4 reps per side.',
+        keyPoints:['5-second controlled descent','Use knees/free hand to return to top','4 reps each side'],
+        tip:'Hip rotation is allowed on this movement — that is normal. Resist it as much as you can, but don\'t fight it completely.'},
+    },
+    '♥':{name:'Overhead Progression', cls:'c-ht', bcls:'b-ht',
+      gFrom:'oklch(0.09 0.025 20)', gTo:'oklch(0.11 0.02 15)',
+      exercises:{
+        'Decline Pike Push-up':{ranks:[2,5,8,11],img:A.pikePU,note:'feet elevated',muscles:['Shoulders','Triceps','Upper chest'],
+          desc:'Pike push-up with your feet elevated on a surface 30–50 cm high. The elevation brings your torso closer to vertical, dramatically increasing shoulder load. This is the primary progression toward the handstand push-up.',
+          keyPoints:['Feet elevated 30–50 cm','Inverted-V with torso more vertical','Lower head toward floor'],
+          tip:'The higher your feet, the more vertical your torso and the greater the shoulder demand.'},
+        'Wall Walk':{ranks:[3,6,9,12],img:A.pikeH,muscles:['Shoulders','Core','Triceps'],
+          desc:'Start in a push-up position with feet against a wall. Walk your feet up the wall while walking your hands toward the wall simultaneously until you are as close to a wall handstand as possible. Walk back down with control.',
+          keyPoints:['Walk feet up wall, hands toward wall','Get torso as vertical as possible','Walk back down with control'],
+          tip:'Look at the floor between your hands throughout — this keeps your spine neutral.'},
+        'HSPU Negative':{ranks:[4,7,10],img:A.pikeH,note:'5-sec descent',muscles:['Shoulders','Triceps','Core'],
+          desc:'Against a wall in a handstand position (or high pike with feet on wall). Lower your head toward the floor over 5 seconds. Reset using your feet on the wall. Builds the exact strength pattern required for strict handstand push-ups.',
+          keyPoints:['Wall support throughout','5-second descent to floor','Reset with feet on wall'],
+          tip:'Tuck your chin slightly — this protects your neck and keeps the movement path clean.'},
+      },
+      queen:{name:'Wall Handstand Hold',img:A.pikeH,reps:'20',unit:'sec',isTimer:true,muscles:['Shoulders','Core','Forearms'],
+        special:'20-second wall handstand hold',
+        desc:'Kick up to a wall handstand. Hold for 20 seconds with arms fully locked, core tight, and toes lightly touching the wall. This builds the shoulder endurance and body tension required for all handstand work.',
+        keyPoints:['Arms fully locked','Body in straight line','Core engaged throughout'],
+        tip:'Push the floor away from you aggressively — active compression through locked arms is the correct feeling.'},
+    },
+    '♦':{name:'Pulling (Bar)', cls:'c-dm', bcls:'b-dm',
+      gFrom:'oklch(0.09 0.022 250)', gTo:'oklch(0.11 0.026 255)',
+      exercises:{
+        'Chin-up':{ranks:[2,5,8,11],img:A.chinup,muscles:['Biceps','Upper back','Core'],
+          desc:'Underhand grip (palms facing you), shoulder-width apart. Pull until chin clears the bar. Full dead hang at the bottom — do not use a shortened range. The underhand grip maximises bicep contribution.',
+          keyPoints:['Underhand grip, shoulder-width','Full dead hang at bottom','Chin above bar at top'],
+          tip:'Initiate by depressing your scapula before pulling. This activates your lats and protects your shoulders.'},
+        'Pull-up':{ranks:[3,6,9,12],img:A.pullup,muscles:['Upper back (lats)','Biceps','Core'],
+          desc:'Overhand grip (palms away), shoulder-width. Pull until chin clears bar. Full dead hang at the bottom. The overhand grip shifts more load to the lats compared to chin-ups.',
+          keyPoints:['Overhand grip, shoulder-width','Full dead hang at bottom','Chin above bar at top'],
+          tip:'Think: pull your elbows to your hip pockets. That cue fires the lats far more effectively than thinking about the bar.'},
+        'Close-grip Pull-up':{ranks:[4,7,10],img:A.closePU,muscles:['Upper back (inner)','Biceps','Rear deltoids'],
+          desc:'Hands 10–15 cm apart, overhand grip. The narrow grip increases the range of motion and activates the inner back muscles differently than standard pull-ups. One of the best variations for upper back thickness.',
+          keyPoints:['Hands 10–15 cm apart','Full dead hang at bottom','Chest to bar if possible'],
+          tip:'Aim to touch your chest to the bar — not just chin. The extra range of motion is where the gains live.'},
+      },
+      queen:{name:'Scapular Pull-up Hold',img:A.bwRow,reps:'5',unit:'reps + hold',muscles:['Serratus','Rhomboids','Rotator cuff'],
+        special:'5 reps · 3-sec hold at top',
+        desc:'Dead hang, then depress your scapula — pull shoulder blades down and together — without bending your elbows. Hold that scapular-retracted position for 3 seconds. 5 reps total. This builds the shoulder stability that protects every overhead movement.',
+        keyPoints:['Start in dead hang','Depress scapula without bending elbows','3-second hold at top'],
+        tip:'Most people skip this. It is one of the most valuable exercises you can do for long-term shoulder health.'},
+    },
+    '♣':{name:'Bar Dips', cls:'c-cl', bcls:'b-cl',
+      gFrom:'oklch(0.09 0.02 140)', gTo:'oklch(0.11 0.025 145)',
+      exercises:{
+        'Parallel Bar Dip':{ranks:[2,5,8,11],img:A.dips,muscles:['Chest','Triceps','Anterior deltoids'],
+          desc:'On parallel bars, arms straight. Lower until upper arms are parallel to the floor (elbows at 90°). Press to lockout. A slight forward lean increases chest activation; upright torso emphasises triceps.',
+          keyPoints:['Lower to 90° elbow angle','Press to full lockout','Control the descent'],
+          tip:'A small forward lean (10–15°) activates more chest. Upright increases tricep load. Experiment.'},
+        'Dip Slow Negative':{ranks:[3,6,9,12],img:A.dips,note:'4-sec descent',muscles:['Triceps','Chest','Shoulders'],
+          desc:'Standard parallel bar dip with a 4-second controlled descent every rep. The eccentric phase builds strength far more than the concentric. This variation accelerates strength gains for those stuck at a dip plateau.',
+          keyPoints:['4-second descent every rep','Full lockout at top','Control to 90° bottom'],
+          tip:'If you can do 10+ dips, add a 4-second descent to every rep in your sets.'},
+        'L-sit Dip':{ranks:[4,7,10],img:A.dips,note:'legs parallel to floor',muscles:['Hip flexors','Triceps','Core','Chest'],
+          desc:'Execute a parallel bar dip while holding an L-sit position — legs parallel to the floor throughout. Combines core compression strength with tricep pushing. One of the most complete upper body movements.',
+          keyPoints:['Legs parallel to floor throughout','Full dip range of motion','Core tight'],
+          tip:'Build up by holding the L-sit alone for 10–15 seconds before attempting it with dips.'},
+      },
+      queen:{name:'Dip Hold + Negative',img:A.dips,reps:'5',unit:'reps',muscles:['Triceps','Chest'],
+        special:'5 reps · 1-sec hold top + 5-sec descent',
+        desc:'At the top of each dip, hold for 1 second in the locked-out position. Then lower over 5 seconds. Press back up normally. 5 reps. The combination of isometric + eccentric produces exceptional strength gains.',
+        keyPoints:['1-second hold at lockout','5-second controlled descent','5 reps total'],
+        tip:'The 1-second lockout activates your triceps fully before the demanding descent. Do not skip it.'},
+    },
+  },
+  joker:{
+    items:[{n:'Diamond Push-up',r:8},{n:'Pull-up',r:5},{n:'Bar Dip',r:8},{n:'HSPU Negative',r:4}],
+    img:A.comboAdv,
+    desc:'Four advanced movements back to back with zero rest. 25 total reps. This is a demanding metabolic finisher — maintain form throughout even when fatigue sets in.',
+    tip:'Pace each exercise — the HSPU negatives at the end are the hardest. Conserve something for them.',
+  },
+},
+
+// ═══════════════════ PRO ═══════════════════
+'ub-pro':{
+  id:'ub-pro', cat:'Upper Body', diff:'Pro', badge:'b-pro', icon:'⚡',
+  sub:'Planche, one-arm, handstand push-ups and elite pulling',
+  equip:'Pull-up bar · Parallel bars · Rings (optional)',
+  suits:{
+    '♠':{name:'Elite Push-ups', cls:'c-sp', bcls:'b-sp',
+      gFrom:'oklch(0.09 0.02 245)', gTo:'oklch(0.11 0.025 240)',
+      exercises:{
+        'Pseudo Planche Push-up':{ranks:[2,5,8,11],img:A.normPU,muscles:['Anterior deltoids','Chest','Serratus','Triceps'],
+          desc:'Standard push-up position but lean forward 15–25° so your shoulders are ahead of your wrists. Fingers pointing outward or backward. Lower with this forward lean maintained. Directly trains planche strength and is one of the hardest floor push-up patterns.',
+          keyPoints:['Shoulders 15–25° ahead of wrists','Fingers outward or backward','Maintain forward lean throughout'],
+          tip:'Start with a smaller lean and increase over weeks. Progress is measured in centimetres of forward lean, not reps.'},
+        'One-arm Push-up':{ranks:[3,6,9,12],img:A.negPU,muscles:['Chest','Triceps','Core','Hip stabilisers'],
+          desc:'One hand centred under your chest, other hand behind your back (or on your lower back). Feet wide for stability. Lower chest toward the floor. Full range of motion on every rep. The hip rotation is acceptable and natural.',
+          keyPoints:['Working hand centred under chest','Feet wide for stability','Full range of motion'],
+          tip:'Focus on not letting your hip drop toward the working side. Core anti-rotation is the hardest part.'},
+        'Clap Push-up':{ranks:[4,7,10],img:A.normPU,muscles:['Chest','Triceps','Fast-twitch fibers'],
+          desc:'Explosive push-up where you generate enough power to leave the floor and clap between reps. Land with soft elbows. Develops explosive upper body power — a distinct quality from strength that standard push-ups cannot train.',
+          keyPoints:['Explosive concentric push','Clap before returning to floor','Land with soft elbows'],
+          tip:'Think about pushing the floor away explosively — the clap is a by-product of the power, not the goal.'},
+      },
+      queen:{name:'Planche Lean Hold',img:A.normPU,reps:'15',unit:'sec',isTimer:true,muscles:['Anterior deltoids','Serratus','Core','Wrists'],
+        special:'15-second max forward lean hold',
+        desc:'From a straight-arm support on the floor, lean forward as far as possible while maintaining straight arms and a hollow body. Hold for 15 seconds. This is the direct practice for the full planche.',
+        keyPoints:['Straight arms throughout','Maximum forward lean','Hollow body — posterior pelvic tilt'],
+        tip:'Push the floor away actively — protraction through the scapula is required to hold this position safely.'},
+    },
+    '♥':{name:'Handstand Work', cls:'c-ht', bcls:'b-ht',
+      gFrom:'oklch(0.09 0.025 20)', gTo:'oklch(0.11 0.02 15)',
+      exercises:{
+        'Strict HSPU':{ranks:[2,5,8,11],img:A.pikeH,muscles:['Shoulders','Triceps','Upper traps','Core'],
+          desc:'Against a wall, lower your head to the floor in a strict press without kipping. Press back to full lockout. Strict means no hip drive — pure shoulder and tricep strength from a dead stop if needed.',
+          keyPoints:['No kipping — strict movement only','Lower head to floor each rep','Full lockout at top'],
+          tip:'Think about pressing the wall away from you, not pushing yourself away from the floor. It changes the neural pattern.'},
+        'Strict HSPU Slow':{ranks:[3,6,9,12],img:A.pikeH,note:'4-sec descent',muscles:['Shoulders','Triceps'],
+          desc:'Strict HSPU with a 4-second descent on every rep. This eccentric overload is the fastest path to increasing your strict HSPU max and builds the shoulder tissue quality needed for heavy overhead work.',
+          keyPoints:['4-second descent every rep','No kipping','Full lockout at top'],
+          tip:'If you can do 5+ strict HSPUs, add the slow descent to every set. This is your primary progression tool.'},
+        'Freestanding HS Practice':{ranks:[4,7,10],img:A.pikeH,note:'30-sec practice',muscles:['Shoulders','Forearms','Core','Proprioception'],
+          desc:'30 seconds of deliberate freestanding handstand practice away from the wall. Kick up and hold as long as possible, then reset and repeat within the 30 seconds. Quality of balance work, not a timed hold.',
+          keyPoints:['Kick up away from wall','Use finger pressure to balance','Reset and repeat within 30 seconds'],
+          tip:'Balance comes from fingertip pressure, not shoulder movement. Press fingertips into the floor to stop forward tipping.'},
+      },
+      queen:{name:'Freestanding HS Hold',img:A.pikeH,reps:'10',unit:'sec',isTimer:true,muscles:['Shoulders','Core','Balance'],
+        special:'10-second freestanding handstand hold',
+        desc:'Kick up to a freestanding handstand and hold for 10 seconds without wall contact. If you break early, rest and attempt again — the card is complete when you accumulate 10 seconds in balance.',
+        keyPoints:['No wall contact','Accumulate 10 seconds','Straight body throughout'],
+        tip:'If you cannot hold 10 seconds yet, start the timer the moment you find balance and count your longest hold. Chase that number each session.'},
+    },
+    '♦':{name:'Advanced Pulling', cls:'c-dm', bcls:'b-dm',
+      gFrom:'oklch(0.09 0.022 250)', gTo:'oklch(0.11 0.026 255)',
+      exercises:{
+        'Archer Pull-up':{ranks:[2,5,8,11],img:A.widePull,muscles:['Lats (unilateral)','Biceps','Core'],
+          desc:'Wide grip overhand. As you pull, shift your weight toward one arm so that arm does the majority of the work while the other arm stays relatively straight. Alternate the working arm each rep. This is the direct progression to a one-arm pull-up.',
+          keyPoints:['Wide grip, overhand','Shift weight to one arm per rep','Alternate sides'],
+          tip:'The straighter your guide arm, the harder the working arm works. Progress by straightening the guide arm gradually.'},
+        'Typewriter Pull-up':{ranks:[3,6,9,12],img:A.widePull,muscles:['Lats','Biceps','Grip'],
+          desc:'Pull up to bar level, then travel laterally so your head moves from one hand to the other — like a typewriter carriage — without dropping below bar level. Return the same way. One complete traversal = 1 rep.',
+          keyPoints:['Pull to bar level first','Travel laterally at bar height','Do not drop below bar throughout'],
+          tip:'This requires significant lat and bicep strength. If you cannot yet travel the full width, work half-traversals first.'},
+        'Explosive Pull-up':{ranks:[4,7,10],img:A.chinup,muscles:['Lats','Biceps','Fast-twitch fibers'],
+          desc:'Pull as explosively as possible so your chest reaches the bar or your hands briefly leave the bar. Develops explosive pulling power that carries over to muscle-up strength. Full dead hang reset between each rep.',
+          keyPoints:['Maximum power on each pull','Chest to bar or hands leave bar','Full dead hang reset between reps'],
+          tip:'Pull from a dead hang — no swinging. The power must come from static strength, not momentum.'},
+      },
+      queen:{name:'One-arm Negative',img:A.pullup,reps:'3',unit:'reps per side',muscles:['Lats','Biceps','Grip'],
+        special:'3 reps/side · 5-sec descent',
+        desc:'With two hands, pull to the top of a pull-up. Release one hand and lower yourself on that single arm over 5 seconds. Return to top with two hands and repeat on the same side. Switch after 3 reps.',
+        keyPoints:['Two-hand pull to the top','Release one hand at top','5-second one-arm descent'],
+        tip:'This is the single best exercise for building a one-arm pull-up. Aim to keep your body as straight as possible during the descent.'},
+    },
+    '♣':{name:'Ring Work', cls:'c-cl', bcls:'b-cl',
+      gFrom:'oklch(0.09 0.02 140)', gTo:'oklch(0.11 0.025 145)',
+      exercises:{
+        'Ring Dip':{ranks:[2,5,8,11],img:A.dips,muscles:['Chest','Triceps','Stabilisers'],
+          desc:'On gymnastic rings, perform a dip. The rings are free to rotate, forcing your stabilising muscles to work continuously throughout the movement. Significantly harder than bar dips at equivalent rep counts.',
+          keyPoints:['Rings free to rotate — do not lock them','Lower to 90° elbows','Press to full lockout'],
+          tip:'Turn the rings out at the top — externally rotate so your knuckles face outward. This is the correct lockout position.'},
+        'Ring Push-up':{ranks:[3,6,9,12],img:A.normPU,note:'rings at floor height',muscles:['Chest','Triceps','Stabilisers','Core'],
+          desc:'Rings set low, hands in rings, body in push-up position. The instability of the rings forces constant stabilisation across your entire upper body. Much harder than floor push-ups at the same rep count.',
+          keyPoints:['Rings at floor height','Body in straight line','Turn rings out at top'],
+          tip:'Turn rings out at lockout (false grip position). This activates the external rotators and is required form in gymnastics.'},
+        'Korean Dip':{ranks:[4,7,10],img:A.dips,note:'reverse dip position',muscles:['Posterior deltoids','Biceps (long head)','Rhomboids'],
+          desc:'Hands gripping a bar behind you at hip height, fingers pointing backward. Lower your body in front of the bar. This reverse dip pattern hits the posterior deltoids and long head of the biceps — muscles rarely targeted directly.',
+          keyPoints:['Bar behind at hip height','Fingers pointing backward','Lower body in front of bar'],
+          tip:'This movement has a steep learning curve. Start with very shallow dips and increase range over weeks.'},
+      },
+      queen:{name:'Ring Support Hold',img:A.dips,reps:'20',unit:'sec',isTimer:true,muscles:['Stabilisers','Shoulders','Core'],
+        special:'20-second ring support hold',
+        desc:'On gymnastics rings at waist height, press to full lockout and hold for 20 seconds — rings turned out, body straight. This support hold is the foundation of all ring work and tests every stabilising muscle in your upper body.',
+        keyPoints:['Full lockout throughout','Rings turned out (externally rotated)','20-second hold'],
+        tip:'The rings will shake — that is normal and the point. Focus on pushing down through the rings to stop the shaking.'},
+    },
+  },
+  joker:{
+    items:[{n:'One-arm Push-up',r:4},{n:'Archer Pull-up',r:4},{n:'Ring Dip',r:6},{n:'Pseudo Planche PU',r:6}],
+    img:A.comboAdv,
+    desc:'Four elite movements back to back with zero rest. 20 total reps. This is a maximal-intensity finisher — 4 reps of one-arm push-ups and 4 archer pull-ups are already heavy loads. Pace yourself into the first two, then go hard on the final two.',
+    tip:'These 20 reps may feel light but each rep is extremely demanding. Do not underestimate it.',
+  },
+},
+
+}; // end DECKS
+
+// ── ALGO MBW ──────────────────────────────────────────────────────────────────
+// Global Card Distribution Algorithm — hardcoded, always active, never configurable.
+
+function rng(min,max){return min+Math.floor(Math.random()*(max-min+1));}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+// §2 — Ace/King frequency targets
+function getModRange(diff,targetLen,type){
+  if(diff==='Pro') return [3,5];
+  // Beg/Adv split by cards played
+  if(targetLen<=25) return [1,2];
+  return [2,4];
+}
+
+// §4 — Variety floors
+function varietyFloor(targetLen){
+  if(targetLen<=10) return 4;
+  if(targetLen<=20) return 6;
+  return 7;
+}
+
+// §3 — Break consecutive same-suit runs
+function breakConsecutiveSuits(deck){
+  const d=[...deck];
+  let pass=0;
+  while(pass<100){
+    let changed=false;
+    for(let i=0;i<d.length-1;i++){
+      // Aces and Kings inherit the previous suit — they are exempt
+      if(d[i].type==='ace'||d[i].type==='king') continue;
+      if(d[i+1].type==='ace'||d[i+1].type==='king') continue;
+      if(d[i].suit===d[i+1].suit){
+        // Find a swap candidate: different suit, further in deck
+        let swapped=false;
+        for(let j=i+2;j<d.length;j++){
+          if(d[j].suit!==d[i].suit&&d[j].type!=='ace'&&d[j].type!=='king'){
+            [d[i+1],d[j]]=[d[j],d[i+1]];swapped=true;changed=true;break;
+          }
+        }
+        if(!swapped) break; // cannot fix — accept it
+      }
+    }
+    if(!changed) break;
+    pass++;
+  }
+  return d;
+}
+
+// §2 — No consecutive Ace+King and no Ace/King as first card
+function fixModifierPlacement(deck){
+  const d=[...deck];
+  // Ensure first card is not a modifier
+  if(d.length>0&&(d[0].type==='ace'||d[0].type==='king'||d[0].type==='joker')){
+    const swap=d.findIndex((c,i)=>i>0&&c.type==='ex');
+    if(swap>0)[d[0],d[swap]]=[d[swap],d[0]];
+  }
+  // No consecutive ace+king
+  for(let i=0;i<d.length-1;i++){
+    const a=d[i].type==='ace'||d[i].type==='king';
+    const b=d[i+1].type==='ace'||d[i+1].type==='king';
+    if(a&&b){
+      // swap d[i+1] with next exercise card
+      const swap=d.findIndex((c,j)=>j>i+1&&c.type==='ex');
+      if(swap>0)[d[i+1],d[swap]]=[d[swap],d[i+1]];
+    }
+  }
+  return d;
+}
+
+// §1 — Joker constraints
+function fixJokerPlacement(deck,diff){
+  const d=[...deck];
+  // First card must not be joker
+  if(d.length>0&&d[0].type==='joker'){
+    const swap=d.findIndex((c,i)=>i>0&&c.type==='ex');
+    if(swap>0)[d[0],d[swap]]=[d[swap],d[0]];
+  }
+  // No consecutive jokers
+  for(let i=0;i<d.length-1;i++){
+    if(d[i].type==='joker'&&d[i+1].type==='joker'){
+      const swap=d.findIndex((c,j)=>j>i+1&&c.type==='ex');
+      if(swap>0)[d[i+1],d[swap]]=[d[swap],d[i+1]];
+    }
+  }
+  // Pro: second joker must appear after position 25
+  if(diff==='Pro'){
+    let jokerIdx=d.map((c,i)=>c.type==='joker'?i:-1).filter(x=>x>=0);
+    if(jokerIdx.length===2&&jokerIdx[1]<25){
+      // Move second joker to after position 25
+      const secondJ=jokerIdx[1];
+      const target=25+rng(0,5);
+      if(target<d.length){
+        const [card]=d.splice(secondJ,1);
+        d.splice(Math.min(target,d.length),0,card);
+      }
+    }
+  }
+  return d;
+}
+
+// §4 — Ensure exercise variety
+function ensureVariety(deck,targetLen,exclSet){
+  const d=[...deck];
+  const needed=varietyFloor(targetLen);
+  const seen=new Set(d.filter(c=>c.type==='ex'||c.type==='queen').map(c=>c.ex?.name));
+  if(seen.size>=needed) return d;
+  // Not enough variety — nothing we can do without more cards
+  return d;
+}
+
+// Master algorithm function
+function buildDeck(deck,excluded,targetLen){
+  // 1. Collect all possible cards
+  let exCards=[], aces=[], kings=[], jokers=[];
+  for(const [suit,sd] of Object.entries(deck.suits)){
+    for(const [name,ex] of Object.entries(sd.exercises)){
+      if(excluded.has(name)) continue;
+      for(const rank of ex.ranks){
+        exCards.push({id:`${suit}${rank}${name}`,suit,type:'ex',rank,reps:rank,ex:{...ex,name},sd});
+      }
+    }
+    if(!excluded.has(sd.queen.name)){
+      exCards.push({id:`${suit}Q`,suit,type:'queen',rank:0,reps:sd.queen.reps,ex:sd.queen,sd});
+    }
+    aces.push({id:`${suit}A`,suit,type:'ace',rank:1,sd});
+    kings.push({id:`${suit}K`,suit,type:'king',rank:13,sd});
+  }
+  jokers.push({id:'J1',suit:'★',type:'joker'});
+  jokers.push({id:'J2',suit:'★',type:'joker'});
+
+  const diff=deck.diff;
+
+  // §1 Joker cap
+  const maxJ=diff==='Pro'?2:1;
+  jokers=shuffle(jokers).slice(0,maxJ);
+
+  // §2 Ace/King frequency
+  const [aceMin,aceMax]=getModRange(diff,targetLen,'ace');
+  const [kingMin,kingMax]=getModRange(diff,targetLen,'king');
+  const aceCount=Math.min(aces.length,rng(aceMin,aceMax));
+  const kingCount=Math.min(kings.length,rng(kingMin,kingMax));
+  aces=shuffle(aces).slice(0,aceCount);
+  kings=shuffle(kings).slice(0,kingCount);
+
+  // Shuffle exercise cards
+  exCards=shuffle(exCards);
+
+  // Determine how many ex cards we need
+  const modCount=aces.length+kings.length+jokers.length;
+  const exNeeded=Math.max(targetLen-modCount,varietyFloor(targetLen));
+  const exSliced=exCards.slice(0,Math.min(exCards.length,exNeeded));
+
+  // Build + shuffle combined deck
+  let d=shuffle([...exSliced,...aces,...kings,...jokers]);
+
+  // Slice to target length
+  d=d.slice(0,Math.min(d.length,targetLen));
+
+  // §3 No consecutive same suit
+  d=breakConsecutiveSuits(d);
+
+  // §2 Fix modifiers
+  d=fixModifierPlacement(d);
+
+  // §1 Fix jokers
+  d=fixJokerPlacement(d,diff);
+
+  // §4 Variety check (informational — we cannot add cards we don't have)
+  d=ensureVariety(d,targetLen);
+
+  return d;
+}
+
+// Count distinct exercises
+function countDistinct(deck,excluded,targetLen){
+  let count=0;
+  for(const sd of Object.values(deck.suits)){
+    for(const [name,ex] of Object.entries(sd.exercises)){
+      if(!excluded.has(name)) count++;
+    }
+    if(!excluded.has(sd.queen.name)) count++;
+  }
+  return Math.min(count, targetLen);
+}
+
+// ── UTILITIES ─────────────────────────────────────────────────────────────────
+function suitCls(suit){return{♠:'c-sp',♥:'c-ht',♦:'c-dm',♣:'c-cl'}[suit]||'';}
+function suitBcls(suit){return{♠:'b-sp',♥:'b-ht',♦:'b-dm',♣:'b-cl'}[suit]||'';}
+function suitGrad(sd){return sd?`linear-gradient(160deg,${sd.gFrom},${sd.gTo})`:'var(--surface)';}
+function rankLabel(r){if(r===1)return'A';if(r===13)return'K';return String(r);}
+
+// ── PROFILE (localStorage) ────────────────────────────────────────────────────
+function loadProfile(){
+  try{return JSON.parse(localStorage.getItem('mbw_profile')||'null');}catch{return null;}
+}
+function saveProfile(p){
+  try{localStorage.setItem('mbw_profile',JSON.stringify(p));}catch{}
+}
+function loadStats(){
+  try{return JSON.parse(localStorage.getItem('mbw_stats')||'{"sessions":0,"totalReps":0,"lastPlayed":""}');}catch{return{sessions:0,totalReps:0,lastPlayed:''};}
+}
+function saveStats(s){
+  try{localStorage.setItem('mbw_stats',JSON.stringify(s));}catch{}
+}
+
+// ── ONBOARDING ────────────────────────────────────────────────────────────────
+function OnboardingScreen({onDone}){
+  const [name,setName]=useState('');
+  const [diff,setDiff]=useState('Beginner');
+  function submit(){
+    if(!name.trim()) return;
+    const p={name:name.trim(),diff,joined:new Date().toISOString()};
+    saveProfile(p);
+    onDone(p);
+  }
+  return(
+    <div className="ob-wrap">
+      <div className="ob-logo"><h1>MBW</h1><p>MyBodyWeight Card Game</p></div>
+      <div className="ob-label">Your name</div>
+      <input className="ob-input" placeholder="e.g. Alex" value={name} onChange={e=>setName(e.target.value)} maxLength={24}/>
+      <div className="ob-label" style={{marginBottom:8}}>Starting difficulty</div>
+      <div className="ob-diff">
+        {['Beginner','Advanced','Pro'].map(d=>(
+          <button key={d} className={`diff-btn${diff===d?' sel-'+d.toLowerCase().slice(0,3):''}`} onClick={()=>setDiff(d)}>{d}</button>
+        ))}
+      </div>
+      <p style={{fontSize:12,color:'var(--muted)',marginBottom:16,lineHeight:1.5}}>The MBW distribution algorithm runs automatically on every session. You can always change difficulty per deck.</p>
+      <button className="ob-cta" disabled={!name.trim()} onClick={submit}>Let's go →</button>
+    </div>
+  );
+}
+
+// ── HOME ──────────────────────────────────────────────────────────────────────
+function HomeScreen({profile,onSelect,onEditProfile}){
+  const stats=loadStats();
+  const initials=profile.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  return(
+    <div className="screen">
+      <div className="logo"><h1>MBW</h1><p>MyBodyWeight Card Game</p></div>
+      <div className="profile-bar">
+        <div className="pf-av">{initials}</div>
+        <div style={{flex:1}}>
+          <div className="pf-name">{profile.name}</div>
+          <div className="pf-sub">Preferred: {profile.diff}</div>
+        </div>
+        <button className="pf-edit" onClick={onEditProfile}>Edit</button>
+      </div>
+      <div className="stats-row">
+        <div className="stat-box"><div className="stat-box-n">{stats.sessions}</div><div className="stat-box-l">Sessions</div></div>
+        <div className="stat-box"><div className="stat-box-n">{stats.totalReps>=1000?(stats.totalReps/1000).toFixed(1)+'k':stats.totalReps}</div><div className="stat-box-l">Total Reps</div></div>
+        <div className="stat-box"><div className="stat-box-n">{stats.lastPlayed||'—'}</div><div className="stat-box-l">Last Played</div></div>
+      </div>
+      <div className="section-hdr"><h3>Upper Body</h3></div>
+      {Object.values(DECKS).map(d=>(
+        <div key={d.id} className="deck-card" onClick={()=>onSelect(d)}>
+          <div className="dk-icon">{d.icon}</div>
+          <div className="dk-info">
+            <div className="dk-name">{d.cat}</div>
+            <div className="dk-sub">{d.equip}</div>
+          </div>
+          <span className={`badge ${d.badge}`}>{d.diff}</span>
+        </div>
+      ))}
+      <p style={{textAlign:'center',fontSize:11,color:'var(--muted)',marginTop:14,lineHeight:1.6}}>
+        Algorithm active on every session · No toggles<br/>MBW Global Distribution v1
+      </p>
+    </div>
+  );
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const SESSION_LENGTHS=[
+  {n:10,label:'10 cards',sub:'~15 min'},
+  {n:20,label:'20 cards',sub:'~30 min'},
+  {n:52,label:'Full deck',sub:'~60 min'},
+];
+
+function ConfigScreen({deck,onStart,onBack}){
+  const [excl,setExcl]=useState(new Set());
+  const [sessionLen,setSessionLen]=useState(20);
+
+  // Collect all exercise names per suit
+  const allNames=[];
+  for(const sd of Object.values(deck.suits)){
+    for(const name of Object.keys(sd.exercises)) allNames.push(name);
+    allNames.push(sd.queen.name);
+  }
+
+  function toggle(name){const n=new Set(excl);n.has(name)?n.delete(name):n.add(name);setExcl(n);}
+  function excludeAll(){setExcl(new Set(allNames));}
+  function includeAll(){setExcl(new Set());}
+
+  // Variety check
+  const activeCount=allNames.filter(n=>!excl.has(n)).length;
+  const needed=varietyFloor(Math.min(sessionLen,52));
+  const varietyWarn=activeCount<needed;
+  const warnMsg=`Too few exercises selected for this session length. Include at least ${needed} exercises or reduce the card count.`;
+
+  // Total card count estimate
+  let total=0;
+  for(const sd of Object.values(deck.suits)){
+    for(const [name,ex] of Object.entries(sd.exercises)) if(!excl.has(name)) total+=ex.ranks.length;
+    if(!excl.has(sd.queen.name)) total+=1;
+    total+=2; // ace+king always
+  }
+  const maxJ=deck.diff==='Pro'?2:1;
+  total+=maxJ;
+  const effectiveLen=Math.min(sessionLen,total);
+
+  return(
+    <div className="screen">
+      <div className="top-bar">
+        <button className="back-btn" onClick={onBack}>← Back</button>
+        <h2>{deck.cat} · {deck.diff}</h2>
+        <span className={`badge ${deck.badge}`}>{deck.diff}</span>
+      </div>
+
+      <div className="sec-lbl">Session Length</div>
+      <div className="session-grid">
+        {SESSION_LENGTHS.map(s=>(
+          <div key={s.n} className={`slen-btn${sessionLen===s.n?' active':''}`} onClick={()=>setSessionLen(s.n)}>
+            {s.label}<div className="slen-sub">{s.sub}</div>
+          </div>
+        ))}
+      </div>
+      <p style={{fontSize:11,color:'var(--muted)',marginTop:6,marginBottom:4}}>Algorithm auto-spaces Aces, Kings &amp; Jokers for {effectiveLen} cards.</p>
+
+      <div className="sec-lbl">Exercises</div>
+      <div className="ex-ctrl">
+        <button className="ex-ctrl-btn" onClick={includeAll}>✓ Include All</button>
+        <button className="ex-ctrl-btn" onClick={excludeAll}>✕ Exclude All</button>
+      </div>
+
+      {Object.entries(deck.suits).map(([suit,sd])=>(
+        <div key={suit} style={{marginBottom:10}}>
+          <div className="sec-lbl" style={{marginTop:8}}><span className={suitCls(suit)}>{suit}</span> {sd.name}</div>
+          <div className="ex-list">
+            {Object.entries(sd.exercises).map(([name,ex])=>{
+              const off=excl.has(name);
+              const ranks=ex.ranks.map(r=>r).join(', ');
+              return(
+                <div key={name} className={`ex-row${off?' off':''}`} onClick={()=>toggle(name)}>
+                  <div className={`chk${off?'':' on'}`}>{off?'':'✓'}</div>
+                  <div className="ex-name">{name}</div>
+                  <div className="ex-tag">Ranks {ranks}</div>
+                </div>
+              );
+            })}
+            {(()=>{const q=sd.queen,off=excl.has(q.name);return(
+              <div className={`ex-row${off?' off':''}`} onClick={()=>toggle(q.name)}>
+                <div className={`chk${off?'':' on'}`}>{off?'':'✓'}</div>
+                <div className="ex-name">{q.name}</div>
+                <div className="ex-tag">♛ Queen · {q.special}</div>
+              </div>
+            );})()}
+          </div>
+        </div>
+      ))}
+
+      {varietyWarn&&<div className="warn-box">⚠ {warnMsg}</div>}
+      <p className="deck-meta">{effectiveLen} cards · {activeCount} exercises active</p>
+      <button className="start-btn" disabled={varietyWarn||activeCount<2} onClick={()=>onStart(excl,sessionLen)}>
+        Start {effectiveLen}-card Session →
+      </button>
+    </div>
+  );
+}
+
+// ── INFO MODAL ────────────────────────────────────────────────────────────────
+function InfoModal({card,deck,onClose}){
+  const isJoker=card.type==='joker';
+  const j=deck.joker;
+  const ex=isJoker?null:card.ex;
+  const suitName=card.sd?.name||'';
+  const sc=suitCls(card.suit);
+  return(
+    <div className="overlay" onClick={onClose}>
+      <div className="sheet" onClick={e=>e.stopPropagation()}>
+        <div className="handle"/>
+        <div className="modal-name">{isJoker?'Combo Finisher':ex?.name}</div>
+        <div className="modal-cat">
+          {isJoker?<span>🃏 <b>Joker Combo</b> — {deck.diff}</span>:
+           card.type==='queen'?<span>♛ <b>{suitName}</b> — Special Challenge</span>:
+           <span><span className={sc}>{card.suit}</span> <b>{suitName}</b> — {deck.diff}</span>}
+        </div>
+        {(ex?.muscles||[]).length>0&&(
+          <div className="muscles">
+            {(isJoker?['Full Upper Body']:ex.muscles).map((m,i)=><span key={i} className="muscle-tag">{m}</span>)}
+          </div>
+        )}
+        <div className="modal-desc" style={{marginTop:10}}>{isJoker?j.desc:ex?.desc}</div>
+        {!isJoker&&ex?.keyPoints&&(
+          <div className="key-points">
+            {ex.keyPoints.map((p,i)=><div key={i} className="kp"><div className="kp-dot"/>{p}</div>)}
+          </div>
+        )}
+        {isJoker&&(
+          <div style={{marginTop:10}}>
+            {j.items.map((it,i)=>(
+              <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'5px 0',borderBottom:'1px solid var(--border)',fontSize:13}}>
+                <span>{it.n}</span>
+                <span style={{fontWeight:700,color:'var(--accent)'}}>{it.r}×</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {(isJoker?j.tip:ex?.tip)&&(
+          <div className="tip-box">💡 {isJoker?j.tip:ex.tip}</div>
+        )}
+        <button className="modal-close" onClick={onClose}>Got it</button>
+      </div>
+    </div>
+  );
+}
+
+// ── TIMER ─────────────────────────────────────────────────────────────────────
+function Timer({total,onDone}){
+  const [rem,setRem]=useState(total);
+  useEffect(()=>{
+    if(rem<=0){onDone();return;}
+    const t=setTimeout(()=>setRem(r=>r-1),1000);
+    return()=>clearTimeout(t);
+  },[rem]);
+  return(
+    <div className="timer-box">
+      <div className="timer-n" style={{color:rem<=5?'var(--red)':'var(--accent)'}}>{rem}</div>
+      <div className="timer-sub">seconds remaining</div>
+      <div className="timer-bar"><div className="timer-fill" style={{width:`${(rem/total)*100}%`}}/></div>
+      <button className="timer-skip" onClick={onDone}>Skip →</button>
+    </div>
+  );
+}
+
+// ── CARD VISUAL ───────────────────────────────────────────────────────────────
+function CardVisual({card,deck,flipped,onClick}){
+  const sc=suitCls(card.suit),bc=suitBcls(card.suit),sd=card.sd;
+  const ex=card.type==='ex'||card.type==='queen'?card.ex:null;
+  const frontStyle=card.type==='joker'
+    ?{background:'linear-gradient(160deg,oklch(0.08 0.02 260),oklch(0.10 0.025 255))',border:'1.5px solid oklch(0.68 0.25 180 / .45)',boxShadow:'0 0 40px oklch(0.68 0.25 180 / .35),0 8px 32px oklch(0 0 0 / .8)'}
+    :card.type==='ace'
+    ?{background:'linear-gradient(160deg,oklch(0.10 0.025 55),oklch(0.12 0.03 60))',border:'1.5px solid oklch(0.76 0.22 60 / .35)',boxShadow:'0 0 32px oklch(0.76 0.22 60 / .35),0 8px 24px oklch(0 0 0 / .75)'}
+    :card.type==='king'
+    ?{background:'linear-gradient(160deg,oklch(0.10 0.01 240),oklch(0.12 0.015 245))',border:'1.5px solid oklch(0.78 0.04 240 / .35)',boxShadow:'0 0 28px oklch(0.78 0.04 240 / .28),0 8px 24px oklch(0 0 0 / .75)'}
+    :{background:suitGrad(sd),border:'1.5px solid oklch(0.25 0.02 260)',boxShadow:'0 8px 32px oklch(0 0 0 / .7)'};
+  return(
+    <div className="card-wrap" onClick={onClick}>
+      <div className={`card-inner${flipped?' flipped':''}`}>
+        <div className="face back">
+          <img src={A.back} alt="card back" className="back-img"
+            onError={e=>{e.target.style.display='none';e.target.parentNode.style.background='linear-gradient(160deg,oklch(0.10 0.015 260),oklch(0.14 0.02 260))';}}/>
+        </div>
+        <div className={`face front ${bc}`} style={frontStyle}>
+          {card.type==='joker'&&(
+            <div className="joker-body">
+              <div className="joker-hdr"><span className="joker-star">★</span><span className="joker-label">WILD CARD</span><span className="joker-star">★</span></div>
+              <div className="joker-title">JOKER</div>
+              <div className="joker-img"><img src={deck.joker.img} alt="combo" onError={e=>e.target.style.display='none'}/></div>
+              <div className="joker-steps">{deck.joker.items.map((it,i)=>(
+                <div key={i} className="joker-step"><span>{i+1}. {it.n}</span><span>{it.r}×</span></div>
+              ))}</div>
+            </div>
+          )}
+          {card.type==='ace'&&(
+            <div className="mod-body">
+              <div className="corner"><div className="cv" style={{color:'var(--gold)'}}>A</div><div className="cs" style={{color:'var(--gold)'}}>{card.suit}</div></div>
+              <div className="corner r"><div className="cv" style={{color:'var(--gold)'}}>A</div><div className="cs" style={{color:'var(--gold)'}}>{card.suit}</div></div>
+              <div className="mod-prev">Previous exercise</div>
+              <div className="mod-x" style={{color:'var(--gold)'}}>×2</div>
+              <div className="mod-hint">Double the last rep count</div>
+            </div>
+          )}
+          {card.type==='king'&&(
+            <div className="mod-body">
+              <div className="corner"><div className="cv" style={{color:'var(--silver)'}}>K</div><div className="cs" style={{color:'var(--silver)'}}>{card.suit}</div></div>
+              <div className="corner r"><div className="cv" style={{color:'var(--silver)'}}>K</div><div className="cs" style={{color:'var(--silver)'}}>{card.suit}</div></div>
+              <div className="mod-prev">Previous exercise</div>
+              <div className="mod-x" style={{color:'var(--silver)'}}>÷2</div>
+              <div className="mod-hint">Half the reps (round up)</div>
+            </div>
+          )}
+          {(card.type==='ex'||card.type==='queen')&&ex&&(
+            <>
+              <div className="corner"><div className={`cv ${sc}`}>{card.type==='queen'?'Q':rankLabel(card.rank)}</div><div className={`cs ${sc}`}>{card.suit}</div></div>
+              <div className="corner r"><div className={`cv ${sc}`}>{card.type==='queen'?'Q':rankLabel(card.rank)}</div><div className={`cs ${sc}`}>{card.suit}</div></div>
+              {card.type==='queen'&&<div className="queen-tag" style={{color:sc?`var(--${sc.slice(2).toLowerCase()})`:undefined}}>SPECIAL CHALLENGE</div>}
+              <div className="ex-img" style={{marginTop:card.type==='queen'?20:undefined}}>
+                <img src={ex.img} alt={ex.name} onError={e=>{e.target.style.display='none';e.target.parentNode.innerHTML='<span style="font-size:32px">💪</span>';}}/>
+              </div>
+              <div className={`suit-lbl ${sc}`}>{sd?.name}</div>
+              <div className="ex-title">{ex.name}</div>
+              {card.type==='queen'?(
+                <><div className="reps-big" style={{fontSize:36,color:'var(--accent)'}}>{ex.reps}</div><div className="reps-unit">{ex.isTimer?'seconds':'reps'}</div></>
+              ):(
+                <><div className="reps-big">{card.reps}</div><div className="reps-unit">reps</div></>
+              )}
+              {ex.note&&<div style={{textAlign:'center',marginTop:4}}><span className="card-note-pill">{ex.note}</span></div>}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── GAME SCREEN ───────────────────────────────────────────────────────────────
+function GameScreen({deck,excluded,sessionLen,onDone,onBack}){
+  const [cards]=useState(()=>buildDeck(deck,excluded,sessionLen));
+  const [idx,setIdx]=useState(0);
+  const [flipped,setFlipped]=useState(false);
+  const [showInfo,setShowInfo]=useState(false);
+  const [timerDone,setTimerDone]=useState(false);
+  const lastRef=useRef(null);
+  const countsRef=useRef({});
+
+  const card=cards[idx];
+  const total=cards.length;
+  const isTimerCard=card?.type==='queen'&&card?.ex?.isTimer;
+  const canNext=flipped&&(!isTimerCard||timerDone);
+
+  const resolvedReps=card?.type==='ace'&&lastRef.current?lastRef.current.reps*2:
+                     card?.type==='king'&&lastRef.current?Math.ceil(lastRef.current.reps/2):null;
+
+  function flip(){if(!flipped){setFlipped(true);setTimerDone(false);}}
+
+  function advance(){
+    let name=null,reps=0;
+    if(card.type==='ex'){name=card.ex.name;reps=card.reps;lastRef.current={name,reps};}
+    else if(card.type==='queen'){name=card.ex.name;reps=parseInt(card.ex.reps)||0;if(!card.ex.isTimer)lastRef.current={name,reps};}
+    else if(card.type==='ace'&&lastRef.current){name=lastRef.current.name;reps=lastRef.current.reps*2;}
+    else if(card.type==='king'&&lastRef.current){name=lastRef.current.name;reps=Math.ceil(lastRef.current.reps/2);}
+    if(name&&reps>0) countsRef.current[name]=(countsRef.current[name]||0)+reps;
+    if(idx+1>=total){onDone({...countsRef.current});}
+    else{setIdx(i=>i+1);setFlipped(false);setTimerDone(false);}
+  }
+
+  return(
+    <div className="game">
+      <div className="game-hdr">
+        <button className="close-btn" onClick={onBack}>✕</button>
+        <span style={{fontSize:12,color:'var(--muted)'}}>{idx+1} / {total}</span>
+        <span className={`badge ${deck.badge}`}>{deck.diff}</span>
+      </div>
+      <div className="progress"><div className="prog-fill" style={{width:`${(idx/total)*100}%`}}/></div>
+      <CardVisual card={card} deck={deck} flipped={flipped} onClick={flip}/>
+      {!flipped&&<p className="flip-hint pulse">Tap card to reveal</p>}
+      {flipped&&isTimerCard&&!timerDone&&<Timer total={parseInt(card.ex.reps)} onDone={()=>setTimerDone(true)}/>}
+      {flipped&&(card.type==='ace'||card.type==='king')&&lastRef.current&&(
+        <div className="mod-resolved">
+          <div className="mod-res-name">{card.type==='ace'?'Double':'Half'} of {lastRef.current.name}</div>
+          <div className="mod-res-n" style={{color:card.type==='ace'?'var(--gold)':'var(--silver)'}}>{resolvedReps} reps</div>
+        </div>
+      )}
+      <div className="game-bot">
+        {flipped&&<button className="info-btn" onClick={()=>setShowInfo(true)}>ℹ️ Exercise info &amp; coaching tips</button>}
+        <button className="next-btn" disabled={flipped&&!canNext} onClick={canNext?advance:flip}>
+          {!flipped?'Reveal Card':idx+1>=total?'🎉 Finish Workout':'Next Card →'}
+        </button>
+      </div>
+      {showInfo&&<InfoModal card={card} deck={deck} onClose={()=>setShowInfo(false)}/>}
+    </div>
+  );
+}
+
+// ── SUMMARY ───────────────────────────────────────────────────────────────────
+function SummaryScreen({deck,counts,onHome}){
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const total=entries.reduce((s,[,v])=>s+v,0);
+  useEffect(()=>{
+    const s=loadStats();
+    s.sessions+=1;
+    s.totalReps+=total;
+    s.lastPlayed=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+    saveStats(s);
+  },[]);
+  return(
+    <div className="sum">
+      <div className="sum-emoji">🎉</div>
+      <div className="sum-title">Session Complete!</div>
+      <div className="sum-sub">{deck.cat} — {deck.diff}</div>
+      <div className="total-box">
+        <div className="total-lbl">Total Reps</div>
+        <div className="total-n">{total}</div>
+      </div>
+      {entries.map(([name,reps])=>(
+        <div key={name} className="stat-row">
+          <div className="stat-nm">{name}</div>
+          <div className="stat-n">{reps}</div>
+        </div>
+      ))}
+      <button className="start-btn" style={{marginTop:14}} onClick={onHome}>Play Again</button>
+      <button className="sec-btn" onClick={onHome}>← Back to Decks</button>
+    </div>
+  );
+}
+
+// ── APP ROOT ──────────────────────────────────────────────────────────────────
+function App(){
+  const [profile,setProfile]=useState(()=>loadProfile());
+  const [screen,setScreen]=useState('home');
+  const [deck,setDeck]=useState(null);
+  const [excl,setExcl]=useState(new Set());
+  const [sessionLen,setSessionLen]=useState(20);
+  const [counts,setCounts]=useState({});
+
+  if(!profile) return <OnboardingScreen onDone={p=>{setProfile(p);setScreen('home');}}/>;
+  if(screen==='home') return <HomeScreen profile={profile} onEditProfile={()=>{saveProfile(null);setProfile(null);}} onSelect={d=>{setDeck(d);setScreen('config');}}/>;
+  if(screen==='config') return <ConfigScreen deck={deck} onBack={()=>setScreen('home')} onStart={(e,len)=>{setExcl(e);setSessionLen(len);setScreen('game');}}/>;
+  if(screen==='game') return <GameScreen deck={deck} excluded={excl} sessionLen={sessionLen} onBack={()=>setScreen('home')} onDone={c=>{setCounts(c);setScreen('summary');}}/>;
+  if(screen==='summary') return <SummaryScreen deck={deck} counts={counts} onHome={()=>setScreen('home')}/>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
